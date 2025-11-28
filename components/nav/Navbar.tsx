@@ -3,6 +3,7 @@
 import { useState } from 'react';
 
 import Image from 'next/image';
+import Link from 'next/link';
 // import { FaUserLarge, FaUserLargeSlash } from 'react-icons/fa6';
 import appLogo from '../../app/favicon.ico';
 import { User, Menu } from 'lucide-react';
@@ -10,7 +11,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
@@ -20,11 +20,58 @@ import {
   InputGroupAddon,
   InputGroupButton,
   InputGroupInput,
-  InputGroupText,
-  InputGroupTextarea,
 } from '@/components/ui/input-group';
 
 import { Spinner } from '@/components/ui/spinner';
+
+function DropMenu({
+  isMenuOpen,
+  handleMenu,
+}: {
+  isMenuOpen: boolean;
+  handleMenu: () => void;
+}) {
+  return (
+    <form action="">
+      <DropdownMenu
+        modal={false}
+        open={isMenuOpen}
+        onOpenChange={() => handleMenu()}
+      >
+        <DropdownMenuTrigger asChild>
+          <User size={24} />
+        </DropdownMenuTrigger>
+
+        <DropdownMenuContent className="w-[200px] h-[300px] ">
+          <DropdownMenuItem>
+            <InputGroup>
+              <InputGroupInput placeholder="Your username" />
+              <InputGroupAddon>icon</InputGroupAddon>
+            </InputGroup>
+          </DropdownMenuItem>
+
+          <DropdownMenuItem>
+            <InputGroup>
+              <InputGroupInput placeholder="Password" />
+              <InputGroupAddon>icon</InputGroupAddon>
+            </InputGroup>
+          </DropdownMenuItem>
+
+          <DropdownMenuSeparator />
+
+          <InputGroup>
+            <InputGroupAddon>
+              <Spinner />
+            </InputGroupAddon>
+
+            <InputGroupButton>Sign up</InputGroupButton>
+            <InputGroupButton>Log in</InputGroupButton>
+          </InputGroup>
+        </DropdownMenuContent>
+      </DropdownMenu>
+    </form>
+  );
+}
 
 const Navbar = () => {
   const [isMenuHovered, setIsMenuHovered] = useState(false);
@@ -46,54 +93,46 @@ const Navbar = () => {
   };
 
   return (
-    <nav className="border-2 border-black min-h-[50px] min-w-max p-3 relative right-0">
-      <ul className="min-h-max flex justify-between items-center ">
-        <li className="border border-white">
-          <Image
-            src={appLogo}
-            alt="todoApp Logo"
-            width={32}
-            height={32}
-            className="border border-white"
-          />
+    <nav className="border-2 border-black min-h-[50px] max-w-screen absolute top-[20px] right-5 left-5">
+      <ul className="min-h-max min-w-max flex justify-between items-center relative right-0 left-0">
+        <li className="border border-black rounded-b-xl rounded-t-md w-[50px] h-[50px] flex justify-center items-center cursor-pointer">
+          <Link href="/">
+            <Image
+              src={appLogo}
+              alt="todoApp Logo"
+              width={50}
+              height={50}
+              className="object-contain"
+            />
+          </Link>
         </li>
 
-        <li className="border border-white">
+        <li
+          onMouseEnter={() => handleMenuHover()}
+          onMouseLeave={() => handleMouseLeave()}
+          className="border border-black rounded-b-xl rounded-t-md w-[50px] h-[50px] flex justify-center items-center cursor-pointer transition-all duration-500"
+        >
+          <Menu
+            size={24}
+            className={`absolute transition-all duration-500 ${
+              isMenuHovered
+                ? 'opacity-0 scale-75 pointer-events-none'
+                : 'opacity-100 scale-100 block'
+            }`}
+          />
+
+          {/* Dropdown */}
           <div
-            onMouseEnter={() => handleMenuHover()}
-            onMouseLeave={() => handleMouseLeave()}
+            className={`absolute transition-all duration-500 ${
+              isMenuHovered
+                ? 'opacity-100 scale-100 block'
+                : 'opacity-0 scale-75 pointer-events-none'
+            }`}
           >
-            {isMenuHovered ? (
-              <User size={24} onClick={() => handleMenu()} />
-            ) : (
-              <Menu size={24} />
-            )}
+            <DropMenu isMenuOpen={isMenuOpen} handleMenu={handleMenu} />
           </div>
         </li>
       </ul>
-      <div
-        className={`border-2 border-black w-60 ${
-          isMenuOpen ? 'absolute right-3 top-20' : 'hidden'
-        } p-2 mt-2`}
-      >
-        <InputGroup>
-          <InputGroupInput placeholder="Your username" />
-          <InputGroupAddon>icon</InputGroupAddon>
-        </InputGroup>
-
-        <InputGroup>
-          <InputGroupInput placeholder="Password" />
-          <InputGroupAddon>icon</InputGroupAddon>
-        </InputGroup>
-
-        <InputGroup>
-          <InputGroupAddon>
-            <Spinner />
-          </InputGroupAddon>
-          <InputGroupButton>Sign up</InputGroupButton>
-          <InputGroupButton>Log in</InputGroupButton>
-        </InputGroup>
-      </div>
     </nav>
   );
 };

@@ -43,9 +43,9 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-body {
+/* body {
   padding: 15px;
-}
+} */
 
 :root {
   --radius: 0.625rem;
